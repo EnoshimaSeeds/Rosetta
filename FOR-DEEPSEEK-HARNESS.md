@@ -7,7 +7,7 @@
 
 ## 一、给 DeepSeek Harness（`dsh`）的定位说明
 
-你正在协助用户安装、接入并日常使用本地技能与偏好仓管系统 **Rosetta（v1.0.1，All Rights Reserved）**。动手前请先明确三条协作铁律：
+你正在协助用户安装、接入并日常使用本地技能与偏好仓管系统 **Rosetta（v1.1.0，All Rights Reserved）**。动手前请先明确三条协作铁律：
 
 1. **只作能力叠加，绝不替代原生能力**：Rosetta 不替代 DeepSeek Harness 原生的 Cordis 插件、终端工具或工作区能力，只在原生能力之上提供经过验证的专业规范卡、可执行校验脚本与个人偏好记忆。
 2. **用户当下指令优先，事后回修卡片**：当某张技能卡的旧规则与用户当下的明确要求冲突时，一律以用户当下的指令为准（若涉及数据安全或可维护性等硬风险，先简短提示利弊，仍由用户拍板）；事后再通过提案把卡片改准。
@@ -114,7 +114,7 @@ node "<ROSETTA_ROOT>/bin/rosetta.cjs" status
 预期结果：
 - `lint`：`ok: true`、`errorCount: 0`、`warningCount: 0`；
 - `audit`：`ok: true`（SHA-256 审计哈希链完整连续）；
-- `status`：已装 15 张默认技能卡，全部 `mountedForDsh: true`、`diskDrifted: false`。
+- `status`：已装 16 张默认技能卡，全部 `mountedForDsh: true`、`diskDrifted: false`。
 
 **最后一步（必须提醒用户）**：
 - **DeepSeek Harness 按会话快照缓存技能目录，且新接入的 MCP 工具需在重载后生效**。请提醒用户**重启/重载 DeepSeek Harness 或开启一个新会话**。
@@ -122,8 +122,8 @@ node "<ROSETTA_ROOT>/bin/rosetta.cjs" status
   ```json
   mcp__rosetta__rosetta_list({ "onlyMounted": true, "compact": true })
   ```
-  确认返回 `host: "dsh"` 以及 15 张已挂载技能列表，即完成全部接入。
-- 顺带告知用户：日后想用可视化星盘界面浏览板块、调节预设参数、开关技能或审阅你提交的提案 Diff，只需双击 `<ROSETTA_ROOT>/启动Rosetta仓管系统.cmd`（macOS / Linux 运行 `bash start-rosetta.sh` 或 `npm start`）。
+  确认返回 `host: "dsh"` 以及 16 张已挂载技能列表，即完成全部接入。
+- 顺带告知用户：日后想用可视化星盘界面浏览板块、调节预设参数、开关技能、查看「📦 预备库」冷库资产或审阅你提交的提案 Diff，只需双击 `<ROSETTA_ROOT>/启动Rosetta仓管系统.cmd`（macOS / Linux 运行 `bash start-rosetta.sh` 或 `npm start`）。
 
 ---
 
@@ -131,13 +131,14 @@ node "<ROSETTA_ROOT>/bin/rosetta.cjs" status
 
 ### 1. 工具总览（DeepSeek Harness 命名空间）
 
-当 `serverName` 设为 `rosetta` 时，DeepSeek Harness 会按 `mcp__rosetta__<toolName>` 格式注册以下 10 个工具：
+当 `serverName` 设为 `rosetta` 时，DeepSeek Harness 会按 `mcp__rosetta__<toolName>` 格式注册以下 11 个工具：
 
 | DSH 工具名 | 属性 | 核心用途与调用建议 |
 | :--- | :--- | :--- |
 | `mcp__rosetta__rosetta_list` | 只读 | 查看板块与挂载索引；日常查目录务必传 `onlyMounted: true, compact: true` 节省上下文 |
 | `mcp__rosetta__rosetta_inspect` | 只读 | **高频主工具**：传 `skillId` 读最新版 `SKILL.md` 及预设参数；再按需传 `file` 精准单读某个 `references/` 或 `scripts/` 子文件 |
-| `mcp__rosetta__rosetta_verify_literature` | 只读 | 联网调用 Crossref（`mode: "doi"`）与 OpenAlex（`mode: "search"`）实时核验论文真伪，严禁凭记忆编造文献或 DOI |
+| `mcp__rosetta__rosetta_library_search` | 只读 | 检索「📦 预备库」冷库技能卡与插件/MCP/脚本源的**元数据目录**（不返回正文或脚本源码；未通过安全扫描的冷库卡只返回 `id` 与判定状态） |
+| `mcp__rosetta__rosetta_verify_literature` | 只读 | 联网调用 Crossref（`mode: "doi"`）与 OpenAlex（`mode: "search"`）实时核验论文真伪与撤稿预警（`isRetracted`），严禁凭记忆编造文献或 DOI |
 | `mcp__rosetta__rosetta_security_scan` | 只读 | 引入外部 `SKILL.md` 或脚本前运行静态启发式扫描（检测指令覆盖、零宽字符、凭据窃取与外连） |
 | `mcp__rosetta__rosetta_feedback` | 本地流 | **无感反馈收件箱**：`record` 静默记录用户随口点评，`list` 查询未归档条目，`resolve` 在提案通过后销账 |
 | `mcp__rosetta__rosetta_propose` | 提案写入 | 向桌面端「待审变更」队列提交新增或修订草稿（`references/` 与 `scripts/` 默认增量合并，显式删除须传 `removeReferences` / `removeScripts`；自动生成文件级变更清单、断链预检与多文件 Diff），不直接改正式库 |
@@ -150,17 +151,18 @@ node "<ROSETTA_ROOT>/bin/rosetta.cjs" status
 
 1. **不要每轮都把全部技能正文拉进上下文**：你已经通过 MCP `instructions` 或 `~/.dsh/skills/` 索引知道全部技能的 ID 和一句话触发条件。
 2. **命中即查**：当用户任务明确落入某个领域（见下方路由表），直接调用 `mcp__rosetta__rosetta_inspect({ skillId: "<id>" })` 读取该卡正文与当前预设参数。
-3. **子文件渐进加载**：如果该卡带有 `references/`（例如 `office-craft-suite` 的 4 份蓝图）或 `scripts/`，只在确认需要对应子场景时，再传 `file: "references/<filename>"` 读取，或者直接用返回的 `scriptPaths` 路径运行随附校验脚本。
+3. **子文件渐进加载与冷库按需推荐**：如果该卡带有 `references/`（例如 `office-craft-suite` 的 4 份蓝图）或 `scripts/`，只在确认需要对应子场景时，再传 `file: "references/<filename>"` 读取，或者直接用返回的 `scriptPaths` 路径运行随附校验脚本。遇到低频专项需求时，可调用 `mcp__rosetta__rosetta_library_search` 检索冷库目录并向用户建议在桌面端「📦 预备库」装载。
 
-### 3. 预装 15 张技能卡速查路由表
+### 3. 预装 16 张现役技能卡 + 预备冷库速查路由表
 
 | 板块 | `skillId` | 触发场景与随附工具 |
 | :--- | :--- | :--- |
 | **美学与表达** | `natural-chinese-prose` | 撰写/润色中文演示文案、汇报、图鉴与叙事文本（双向去人机味、防标题克隆与行尾劈词） |
 | **美学与表达** | `art-style-and-ui-craft` | 绘画线稿、角色服装剪裁、现代 UI 空间/线条设计与短片前期策划（含 4 份 `references/`） |
 | **美学与表达** | `presentation-deck-craft` | 学术答辩、路演、设定集 PPT/Slides（含 2 份页型蓝图 + 4 套 WCAG 令牌 `scripts/deck-tokens.*.json`） |
-| **学术与文档** | `academic-course-and-paper` | 大学课程精讲、英文学术写作、LaTeX 工程与实验设计（含 `scripts/check_tex_citations.cjs`） |
-| **学术与文档** | `literature-vault-search` | 学术文献检索与引文真实性核验（含 `scripts/verify_or_search_lit.cjs` + `rosetta_verify_literature`） |
+| **美学与表达** | `poetry-craft` | 古今中外诗体选调罗盘与中英文诗词格律精修（含东亚诗词与西洋定型诗 2 份 `references/`） |
+| **学术与文档** | `academic-course-and-paper` | 大学课程精讲、英文学术写作、投稿自检/Rebuttal 与 LaTeX 工程（含 `scripts/check_tex_citations.cjs` + `references/peer-review-and-rebuttal.md`） |
+| **学术与文档** | `literature-vault-search` | 学术文献检索、引文真实性核验与撤稿预警（含 `scripts/verify_or_search_lit.cjs` + `rosetta_verify_literature`） |
 | **学术与文档** | `office-craft-suite` | Word / Excel / PDF / PPT 工程路由（含 FAST 财务建模、实验数据、六套文档皮肤等 4 份蓝图） |
 | **学术与文档** | `sci-figure-craft` | Python / MATLAB 论文级数据图（含 `scripts/rosetta-sci.mplstyle` 与 `scripts/save_pub_fig.m`） |
 | **学术与文档** | `materials-char-analysis` | 拉伸/压缩曲线、DSC/TGA、FTIR/XRD 与溶胀降解分析（含 `scripts/tensile_metrics.cjs`） |
@@ -171,6 +173,8 @@ node "<ROSETTA_ROOT>/bin/rosetta.cjs" status
 | **调度与文书** | `workflow-triage-and-review` | 「走一遍流程」精修、「多视角独立复核」、多线程任务分流、合同四列表审阅与正式英文邮件 |
 | **偏好与纪律** | `user-decisions` | **个人偏好与红线模板（私有校准层）**——产出重要代码、设计、文档前优先查阅 |
 | **偏好与纪律** | `dsh-execution-discipline` | **DSH 通用执行纪律**——需求分岔先确认、多步长任务落盘、真实入口端到端验证 |
+
+> **双轨预备冷库（`library/`，共 6 项，平时不占现役上下文）**：包含 2 张冷库学术技能卡（`prisma-systematic-review`、`academic-poster-latex`）与 4 条插件 / MCP / 脚本源（`zotero-local-mcp`、`tavily-research-mcp`、`couyun-poetry-meter`、`kdense-scientific-skills`），可通过 `rosetta_library_search` 按需检索，并由用户在桌面端「📦 预备库」审阅安全体检后装载。
 
 ---
 

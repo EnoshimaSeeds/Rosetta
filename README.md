@@ -6,7 +6,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-Zero-informational.svg)](./package.json)
 
-[English](#overview) · [中文说明](#中文说明rosetta-v101) · [User Guide](./docs/USER_GUIDE.md) · [Changelog](./CHANGELOG.md)
+[English](#overview) · [中文说明](#中文说明rosetta-v110) · [User Guide](./docs/USER_GUIDE.md) · [Changelog](./CHANGELOG.md)
 
 ---
 
@@ -14,11 +14,11 @@
 
 When working across multiple AI assistants (such as ChatGPT/Codex, Claude, Gemini, and DeepSeek), preferences, engineering guardrails, and domain workflows quickly drift apart. **Rosetta** turns reusable task instructions (`SKILL.md`), reference guides, helper scripts, and personal review rules into one **local, versioned, hash-verified skill library**—managed through a desktop UI, CLI, and standard **Model Context Protocol (MCP)** server.
 
-### Public Release Scope (`v1.0.1`)
+### Public Release Scope (`v1.1.0`)
 
-This public release (`v1.0.1` — see [`CHANGELOG.md`](./CHANGELOG.md)) publishes the **zero-dependency core engine**, the interactive **3-tier desktop studio**, the **local stdio MCP server**, **15 general-purpose skill packs**, the full **test and lint suite**, and the first public client adapter (**DeepSeek Harness / `dsh`**).
+This public release (`v1.1.0` — see [`CHANGELOG.md`](./CHANGELOG.md)) publishes the **zero-dependency core engine**, the interactive **3-tier desktop studio** (now with the **Dual Cold Library** `📦 预备库`, responsive HUD overflow protection, and continuous proposal review), the **local stdio MCP server** (including metadata-only `rosetta_library_search` and Crossref/OpenAlex retraction alerts), **16 active general-purpose skill packs** + **2 cold-depot skill packs** + **4 curated plugin/MCP/script entries**, the full **test and lint suite**, and the first public client adapter (**DeepSeek Harness / `dsh`**).
 
-> **Roadmap (`v1.1`):** Multi-client sync adapters (Codex, Claude Desktop/CLI, and Gemini/Antigravity) are currently running in the author's private workspace and are being separated from personal configuration before merging into this public repository.
+> **Roadmap (`v1.2`):** Multi-client sync adapters (Codex, Claude Desktop/CLI, and Gemini/Antigravity) are currently running in the author's private workspace and are being separated from personal configuration before merging into this public repository.
 
 ---
 
@@ -31,7 +31,8 @@ This public release (`v1.0.1` — see [`CHANGELOG.md`](./CHANGELOG.md)) publishe
   - **Incremental Subfile Merge & File-Level Approval Diff:** Proposals merge `references/*` and `scripts/*` incrementally by default (untouched files are preserved). Deletions require explicit `removeReferences` / `removeScripts` lists, are forced through Desktop Diff approval, and display high-contrast red deletion badges alongside broken-reference warnings.
   - **Desktop-Only Approval Boundary:** AI agents cannot silently overwrite approved skills; agent changes enter a proposal queue (`rosetta_propose`) and require explicit user approval in the desktop studio (or a 5-minute single-use authorization code for non-destructive doc edits).
   - **Hash-Chained Audit Log & Whole/Per-Skill Atomic Snapshots:** Writes are recorded in a tamper-evident SHA-256 audit chain with verified atomic rollback—supporting both whole-catalog restore and single-skill rollback (`rollback <snap-id> --skill <skill-id>`).
-- **Dual Integration Channels:** Exposes skills both via a local **stdio MCP server** (`node src/mcp/server.cjs`) and differential filesystem sync into native client skill directories (`~/.dsh/skills/`).
+- **Dual Cold Library (`library/`) & Zero-Pollution Discovery (`v1.1.0`):** Low-frequency skill packs (`library/skills/`) and external plugin / MCP / script catalog entries (`library/plugins.json`) stay in a cold depot until needed—viewable in the desktop `📦 预备库` modal with live security pre-scans and one-click install/shelve, and discoverable via metadata-only `rosetta_library_search` without leaking full skill bodies into model context.
+- **Dual Integration Channels:** Exposes skills both via a local **stdio MCP server** (`node src/mcp/server.cjs`) and differential filesystem sync into native client skill directories (`~/.dsh/skills/`), guarded against accidental syncs from unisolated temporary test roots (`ERR_UNISOLATED_TEMP_SYNC`).
 - **Automated Quality Linting (`npm run lint`):** Built-in linter checks skill schemas, bidirectional script/reference link integrity (including `./` paths), WCAG contrast ratios for design tokens, upstream attribution, and hygiene rules.
 
 > **Security Boundary (Threat Model):** Rosetta's SHA-256 tamper-guard, hash-chained audit log, and strict snapshot manifest checks defend against accidental corruption, unreviewed AI writes, and unlisted file injection. They provide **tamper-evidence**, not OS-level sandboxing: any local process that already holds filesystem write access to your Rosetta workspace can directly modify `catalog/`, baselines, audit logs, or snapshot manifests (`manifest.json`) alike. Defending against compromised local processes requires OS account isolation and off-machine / read-only backups.
@@ -49,11 +50,12 @@ rosetta/
 │   ├── desktop/                 # Local desktop server, launcher, and browser/Electron shell
 │   ├── mcp/                     # Local stdio MCP server for AI assistants
 │   └── ui/                      # 3-tier orbital studio frontend (HTML/CSS/JS)
-├── catalog/                     # Skill library metadata + 15 general-purpose skill bundles
+├── catalog/                     # Skill library metadata + 16 active general-purpose skill bundles
+├── library/                     # On-demand cold depot (2 cold skill packs + 4 plugin/MCP/script entries)
 ├── docs/                        # Bilingual User Guide (USER_GUIDE.md + Rosetta-User-Guide-Bilingual.pdf)
 ├── dsh-setup/                   # Client setup helpers (DeepSeek Harness)
-├── test/                        # Unit, security, MCP, incremental-merge, rollback, and integration tests
-├── CHANGELOG.md                 # Release history and v1.0.1 fix summary
+├── test/                        # Unit, security, MCP, incremental-merge, rollback, cold-library & UI tests
+├── CHANGELOG.md                 # Release history and v1.1.0 summary
 └── CHARTER.md                   # Governance principles and collaboration boundaries
 ```
 
@@ -94,15 +96,19 @@ For agent-assisted setup, point your DeepSeek Harness session at [`FOR-DEEPSEEK-
 
 ---
 
-## Included General-Purpose Skill Packs (15)
+## Included General-Purpose Skill Packs (16 Active + 2 Cold Depot)
 
-| Category | Skills |
+| Category | Active Wheel Skills |
 | :--- | :--- |
 | **Engineering & Architecture** | `underwater-arch-guard`, `mcp-server-checklist`, `modern-web-guidance`, `dsh-execution-discipline` |
-| **Academic & Research** | `academic-course-and-paper`, `literature-vault-search`, `materials-char-analysis`, `sci-figure-craft` |
+| **Academic & Research** | `academic-course-and-paper` *(+ peer-review & rebuttal guide)*, `literature-vault-search` *(+ retraction alerts)*, `materials-char-analysis`, `sci-figure-craft` |
 | **Documents & Presentations** | `office-craft-suite`, `presentation-deck-craft`, `natural-chinese-prose` |
-| **Visual & Creative Pipelines** | `art-style-and-ui-craft`, `game-3d-live2d-pipeline` |
+| **Visual, Literary & Creative** | `art-style-and-ui-craft`, `poetry-craft`, `game-3d-live2d-pipeline` |
 | **Workflow & Personal Governance** | `workflow-triage-and-review`, `user-decisions` |
+
+**Cold Depot (`library/`, on-demand via `📦 预备库` or `rosetta_library_search`):**
+- **Cold Skill Packs (2):** `prisma-systematic-review`, `academic-poster-latex`
+- **Curated Plugin / MCP / Script Entries (4):** `zotero-local-mcp`, `tavily-research-mcp`, `couyun-poetry-meter`, `kdense-scientific-skills`
 
 ---
 
@@ -115,17 +121,17 @@ For agent-assisted setup, point your DeepSeek Harness session at [`FOR-DEEPSEEK-
 
 ---
 
-## 中文说明（Rosetta v1.0.1）
+## 中文说明（Rosetta v1.1.0）
 
 **零第三方运行时依赖的本地技能、偏好与 MCP 仓管系统（All Rights Reserved · Author: `HikawaRin (Siyuan He)`）。**
 
-Rosetta 将日常协作中打磨出的专业规范、可执行校验脚本与个人审美红线沉淀为本地可审计资产，并通过 **MCP 工具协议** 与 **原生技能目录同步** 双通道接入 AI 助手（本公版首发完整核心引擎、桌面星盘仓管界面、15 张通用技能卡及 DeepSeek Harness 适配器；ChatGPT/Codex、Claude Desktop/CLI 与 Gemini/Antigravity 同步适配器将于 `v1.1` 陆续合入公版）。
+Rosetta 将日常协作中打磨出的专业规范、可执行校验脚本与个人审美红线沉淀为本地可审计资产，并通过 **MCP 工具协议** 与 **原生技能目录同步** 双通道接入 AI 助手（本公版 `v1.1.0` 提供完整核心引擎、三级星盘桌面仓管界面、**双轨按需预备库 `📦 预备库`**、**16 张现役通用技能卡 + 2 张冷库技能卡 + 4 条精选插件/MCP/脚本源**、学术文献撤稿预警与 DeepSeek Harness 适配器；ChatGPT/Codex、Claude Desktop/CLI 与 Gemini/Antigravity 多端同步适配器计划于 `v1.2` 合入公版）。
 
 > **本地安全边界**：Rosetta 的全包 SHA-256 篡改检测、哈希链审计日志与严格快照清单校验，用于防范意外损坏、未经审阅的 AI 写入以及快照清单外文件注入，属于**可发现篡改**机制而非操作系统级沙箱；若本机已有程序获得 Rosetta 工作目录的写权限，它同样可以直接改写技能库、基线或快照 `manifest.json`。抵御本机权限失陷需配合系统账户隔离与离线/只读备份。
 
 ### 随包附带文档
-1. **中英双语正式用户手册**：[`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md)（网页直读）与 [`docs/Rosetta-User-Guide-Bilingual.pdf`](./docs/Rosetta-User-Guide-Bilingual.pdf)（可打印版）—— 介绍 Rosetta 的多助手协作目标、三项设计边界、双层结构、安全治理与 15 张通用技能卡导览。
-2. **版本更新说明**：[`CHANGELOG.md`](./CHANGELOG.md) —— 完整记录 `v1.0.1` 的核心工程修复与文档修订。
+1. **中英双语正式用户手册**：[`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md)（网页直读）与 [`docs/Rosetta-User-Guide-Bilingual.pdf`](./docs/Rosetta-User-Guide-Bilingual.pdf)（可打印版）—— 介绍 Rosetta 的多助手协作目标、三项设计边界、双层结构、双轨预备冷库、安全治理与技能卡导览。
+2. **版本更新说明**：[`CHANGELOG.md`](./CHANGELOG.md) —— 完整记录 `v1.1.0` 与 `v1.0.1` 的核心工程更新与修复。
 3. **DeepSeek Harness 自动接入指南**：[`FOR-DEEPSEEK-HARNESS.md`](./FOR-DEEPSEEK-HARNESS.md) —— 可直接交给 DeepSeek Harness 按步自动生成 `cordis.patch.yml`、同步 `~/.dsh/skills/` 并完成端到端验收。
 
 ### 常用命令

@@ -3,10 +3,10 @@
   "categoryId": "academic",
   "title": "学术文献检索与引文真实性核验",
   "summary": "检索学术文献、核查论文引用真伪或撰写文献综述时启用：自带 OpenAlex / Crossref API 实时核验脚本，严禁凭记忆编造文献或 DOI。",
-  "annotation": "【用途】学术文献检索与引文真实性核验规范，附零依赖 scripts/verify_or_search_lit.cjs（直连 Crossref 与 OpenAlex 官方接口）。",
+  "annotation": "【用途】学术文献检索与引文真实性核验规范，附零依赖 scripts/verify_or_search_lit.cjs（直连 Crossref 与 OpenAlex 官方接口，含撤稿预警）。",
   "origin": "bespoke",
   "sourceUrl": "",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "tags": [
     "文献检索",
     "DOI核验",
@@ -35,12 +35,12 @@
       "hint": "未通过权威数据库核验的文献严禁写入正式文稿"
     }
   ],
-  "contentHash": "d01a1a63cd9351b6ad30b1ef0609497641212468fb8efa3430bb59781e4a31e9",
-  "updatedAt": "2026-11-22T00:00:00.000Z",
-  "updatedBy": "Rosetta",
+  "contentHash": "897301a600cecb8dbbcb51a771556309f254042aeaca8daf06e8b6dcd9289f97",
+  "updatedAt": "2026-12-03T21:39:06.942Z",
+  "updatedBy": "User",
   "fileHashes": {
-    "SKILL.md": "67aac28c6572cb6e7c32a793edf18ba30d843b514e12cd2173d620dd1620c8d2",
-    "scripts/verify_or_search_lit.cjs": "28bd48deab4582934a84179de77facb27f2f04577142bccba8aadb02dc9fff78"
+    "SKILL.md": "e2bea7f6abef926582f313690fb07b15d42e7ab4973dec80407db8f78f55cc3a",
+    "scripts/verify_or_search_lit.cjs": "3d53d4969e8ae467fb435a30aac4ed13878cebe9626f17f94a8271b89a4ca1e9"
   },
   "security": {
     "scannerKind": "static-heuristic-advisory",
@@ -55,7 +55,7 @@
       "high": 0,
       "warn": 0
     },
-    "scannedAt": "2026-11-22T15:43:49.494Z",
+    "scannedAt": "2026-12-03T21:39:06.944Z",
     "findings": []
   }
 }

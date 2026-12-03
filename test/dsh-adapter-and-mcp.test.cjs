@@ -145,11 +145,11 @@ test('MCP server enforces fail-closed ROSETTA_ACTOR and serves full JSON-RPC lif
 
     assert.equal(byId.get(1).result.serverInfo.name, 'rosetta-dsh');
     assert.ok(byId.get(1).result.instructions.includes('DeepSeek Harness'));
-    assert.equal(byId.get(2).result.tools.length, 10);
+    assert.equal(byId.get(2).result.tools.length, 11);
 
     const listPayload = JSON.parse(byId.get(3).result.content[0].text);
     assert.equal(listPayload.host, 'dsh');
-    assert.equal(listPayload.skills.length, 15);
+    assert.equal(listPayload.skills.length, 16);
 
     const inspectPayload = JSON.parse(byId.get(4).result.content[0].text);
     assert.equal(inspectPayload.id, 'user-decisions');
@@ -158,8 +158,8 @@ test('MCP server enforces fail-closed ROSETTA_ACTOR and serves full JSON-RPC lif
     const fbPayload = JSON.parse(byId.get(5).result.content[0].text);
     assert.equal(fbPayload.recorded, true);
 
-    assert.equal(byId.get(6).result.prompts.length, 15);
-    assert.ok(byId.get(7).result.resources.length >= 15);
+    assert.equal(byId.get(6).result.prompts.length, 16);
+    assert.ok(byId.get(7).result.resources.length >= 16);
     assert.equal(byId.get(8).error.code, -32601);
     assert.ok(res.lines.some((x) => x.error && x.error.code === -32700));
   } finally {
@@ -206,7 +206,7 @@ test('desktop loopback server enforces session token, host header, and returns g
     const dashRes = await postRpc({ action: 'getDashboard' }, { 'x-rosetta-token': srv.sessionToken });
     assert.equal(dashRes.status, 200);
     assert.equal(dashRes.body.ok, true);
-    assert.equal(dashRes.body.data.skills.length, 15);
+    assert.equal(dashRes.body.data.skills.length, 16);
 
     const cfgRes = await postRpc({ action: 'getDshConfig' }, { 'x-rosetta-token': srv.sessionToken });
     assert.equal(cfgRes.status, 200);

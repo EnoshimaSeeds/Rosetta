@@ -36,3 +36,4 @@ node scripts/check_tex_citations.cjs <manuscript.tex> <references.bib>
 ## 4. 实验设计与科研配图联动
 - **实验设计四要素**：动工或撰写方法学（Methodology）前，明确**自变量与控制变量**、**阳性/阴性对照基线（Controls）**、**重复样本量（Replicates, `n`）**以及**伪影与环境噪声控制方案**。
 - **跨技能联动**：文献检索与 DOI 核验联动 `literature-vault-search`；材料表征数据处理联动 `materials-char-analysis`；Python Matplotlib 与 MATLAB 论文图表制作联动 `sci-figure-craft`（配套样式表 `rosetta-sci.mplstyle` 与导出脚本 `save_pub_fig.m`，位于 `sci-figure-craft` 技能包）。
+- **投稿自检与审稿回复**：撰写终稿自查或逐条回应导师/审稿人修改意见时，按需读取 `references/peer-review-and-rebuttal.md`。

@@ -1,8 +1,8 @@
 # Rosetta 系统宪章（Public Edition）
 
-> **版本**：v1.0.1（All Rights Reserved）  
+> **版本**：v1.1.0（All Rights Reserved）  
 > **作者**：HikawaRin (Siyuan He)  
-> **适用范围**：Rosetta 本地技能、偏好与 MCP 仓管系统（当前公版首发 DeepSeek Harness 适配器；多客户端适配器规划于 v1.1）
+> **适用范围**：Rosetta 本地技能、偏好与 MCP 仓管系统（当前公版首发 DeepSeek Harness 适配器；多客户端适配器规划于 v1.2）
 
 ---
 

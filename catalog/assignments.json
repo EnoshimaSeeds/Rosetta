@@ -45,6 +45,9 @@
     },
     "workflow-triage-and-review": {
       "dsh": true
+    },
+    "poetry-craft": {
+      "dsh": true
     }
   }
 }

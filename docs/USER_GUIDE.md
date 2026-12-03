@@ -1,6 +1,6 @@
 # Rosetta User Guide · 用户手册（中英双语版）
 
-> **Version / 版本**：`v1.0.1` · **Author / 作者**：`HikawaRin (Siyuan He)`  
+> **Version / 版本**：`v1.1.0` · **Author / 作者**：`HikawaRin (Siyuan He)`  
 > **License / 许可**：All Rights Reserved（仅授权展示、技术评估与招聘阅览；未经许可不得二次分发或商用）  
 > **Runtime / 运行环境**：Node.js `>= 20.0.0`（零第三方运行时依赖 / Zero runtime dependencies）  
 > **Printable PDF / 可打印版**：[`Rosetta-User-Guide-Bilingual.pdf`](./Rosetta-User-Guide-Bilingual.pdf)
@@ -19,7 +19,7 @@ Working across multiple AI assistants—such as DeepSeek Harness, ChatGPT / Code
 
 **Rosetta** solves this by turning reusable task instructions (`SKILL.md`), progressive reference guides (`references/`), deterministic verification scripts (`scripts/`), and personal redlines into one **local, versioned, hash-verified studio**. It connects to AI clients via a standard local **stdio MCP server** and differential native skill-directory sync—keeping both engineering baselines and personal taste durable across sessions.
 
-> **Client Scope / 适配范围**：`v1.0.x` 公版首发完整核心引擎、三级星盘桌面端、15 张通用技能卡与 **DeepSeek Harness (`dsh`)** 适配器；面向 **ChatGPT / Codex**、**Claude Desktop / CLI** 与 **Gemini / Antigravity** 的多端同步适配器计划于 `v1.1` 合入公版。
+> **Client Scope / 适配范围**：`v1.1.0` 公版提供完整核心引擎、三级星盘桌面端、**双轨预备冷库（`📦 预备库`）**、**16 张现役通用技能卡 + 2 张冷库技能卡 + 4 条精选插件/MCP/脚本源**与 **DeepSeek Harness (`dsh`)** 适配器；面向 **ChatGPT / Codex**、**Claude Desktop / CLI** 与 **Gemini / Antigravity** 的多端同步适配器计划于 `v1.2` 合入公版。
 
 ---
 
@@ -35,7 +35,7 @@ Working across multiple AI assistants—such as DeepSeek Harness, ChatGPT / Code
 
 ## 3. Two-Tier Architecture & Silent Feedback Flywheel · 双层结构与无感反馈闭环
 
-1. **Tier 1 — General Standards Layer / 通用规范层（14 张领域技能卡 + 确定性脚本）**  
+1. **Tier 1 — General Standards Layer / 通用规范层（15 张领域技能卡 + 确定性脚本）**  
    覆盖软件架构体检、MCP 开发自检、现代 Web、学术写作与 LaTeX 引文检查、Crossref/OpenAlex 文献验真、材料实验数据分析、科研绘图、办公文档、演示架构、视觉美学与中文自然表达。关键设计是**把确定性校验交给零依赖本地脚本实算**，而非依赖模型口头估算。
 2. **Tier 2 — Personal Calibration Layer / 个人校准层（`user-decisions` + `rosetta_feedback`）**  
    无需手工维护冗长提示词文档。用户在审阅真实产出时随口点评（好/坏/红线/偏好），AI 助手在后台静默调用 `rosetta_feedback` 入队；当遇到明确红线或同类反馈在跨场景中累计达阈值（`≥ 2` 条）时，由助手自动提炼为待审提案（`rosetta_propose`），经用户在桌面端审阅差异后一键批准生效。
@@ -53,15 +53,16 @@ Working across multiple AI assistants—such as DeepSeek Harness, ChatGPT / Code
 
 ---
 
-## 5. Starter Catalog Overview · 预装 15 张通用技能速查
+## 5. Starter Catalog & Cold Depot Overview · 16 张现役通用技能 + 预备冷库速查
 
 | Sector / 板块 | Skill ID | Scope / 适用场景 | Bundled Assets / 随附蓝图与脚本 |
 | :--- | :--- | :--- | :--- |
 | `SEC-01` Aesthetics | `natural-chinese-prose` | 中文汇报、演示与叙事文案去人机味 | Core rules |
 | `SEC-01` Aesthetics | `art-style-and-ui-craft` | 生图风格与线稿、服装剪裁、UI 线条与短片前期 | 4 `references/` blueprints |
 | `SEC-01` Aesthetics | `presentation-deck-craft` | 学术答辩、路演与设定集演示架构 | 2 blueprints + 4 WCAG token JSONs |
-| `SEC-02` Academic | `academic-course-and-paper` | 课程精讲、规范英文学术写作与 LaTeX 工程 | `scripts/check_tex_citations.cjs` |
-| `SEC-02` Academic | `literature-vault-search` | 学术文献检索与 Crossref/OpenAlex 实名验真 | `scripts/verify_or_search_lit.cjs` + MCP |
+| `SEC-01` Aesthetics | `poetry-craft` | 古今中外诗体选调罗盘与中英文诗词格律精修 | 2 `references/` meter guides |
+| `SEC-02` Academic | `academic-course-and-paper` | 课程精讲、规范英文学术写作、投稿自检/Rebuttal 与 LaTeX 工程 | `scripts/check_tex_citations.cjs` + 1 blueprint |
+| `SEC-02` Academic | `literature-vault-search` | 学术文献检索、Crossref/OpenAlex 实名验真与撤稿预警 | `scripts/verify_or_search_lit.cjs` + MCP |
 | `SEC-02` Academic | `office-craft-suite` | Word / Excel / PDF / PPT 工程路由与六套皮肤 | 4 `references/` blueprints |
 | `SEC-02` Academic | `sci-figure-craft` | 印刷尺寸、色盲安全科研数据图 | Matplotlib / MATLAB style assets |
 | `SEC-02` Academic | `materials-char-analysis` | 拉伸曲线、DSC/TGA、FTIR/XRD 与溶胀分析 | `scripts/tensile_metrics.cjs` |
@@ -72,6 +73,10 @@ Working across multiple AI assistants—such as DeepSeek Harness, ChatGPT / Code
 | `SEC-04` Strategy | `workflow-triage-and-review` | 全流程精修、多视角独立复核、任务分流与合同审阅 | Adjustable review presets |
 | `CAL-05` Calibration | `user-decisions` | 个人偏好与红线模板（空白起步，随用随攒） | Silent feedback SOP |
 | `CAL-05` Calibration | `dsh-execution-discipline` | DeepSeek Harness 通用执行纪律与端到端门禁 | Adjustable guardrails |
+
+### Dual Cold Depot (`library/` · `📦 预备库` & `rosetta_library_search`)
+- **Cold Skill Packs (`library/skills/`, 2):** `prisma-systematic-review`, `academic-poster-latex` — stay out of active context until installed from the desktop `📦 预备库` modal (with live security scan and safe shelve-back).
+- **Plugin / MCP / Script Sources (`library/plugins.json`, 4):** `zotero-local-mcp`, `tavily-research-mcp`, `couyun-poetry-meter`, `kdense-scientific-skills` — searchable via metadata-only MCP tool `rosetta_library_search` (which redacts untrusted titles/summaries of packages failing static security scans) and installable into Rosetta's active registry with automatic pre-mutation snapshots and core `rosetta` overwrite/delete protection.
 
 ---
 
@@ -97,4 +102,4 @@ node bin/rosetta.cjs audit                                # Verify SHA-256 audit
 
 ---
 
-*Rosetta v1.0.1 · Copyright (c) 2026 Siyuan He (HikawaRin). All Rights Reserved.*
+*Rosetta v1.1.0 · Copyright (c) 2026 Siyuan He (HikawaRin). All Rights Reserved.*
