@@ -2,7 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { validateSlug, resolveSafeChildPath } = require('../contracts/schema.cjs');
+const os = require('node:os');
+const { validateSlug, resolveSafeChildPath, ValidationError } = require('../contracts/schema.cjs');
 const { withCatalogLock, resolveAuditOrigin } = require('./lock-and-audit.cjs');
 const { syncExternalLinksForAgent } = require('./external-skills-service.cjs');
 const { resolveDshSkillsDir } = require('./dsh-config-generator.cjs');
@@ -275,6 +276,25 @@ function syncManagedSkillsFolder(catalogSkillsDir, targetSkillsRoot, desiredSkil
   return { targetSkillsRoot, synced, removed, skills: activeManaged, rerouted, skippedCollisions, warnings };
 }
 
+function normalizeRealPathForCompare(p) {
+  const resolved = path.resolve(String(p || ''));
+  try {
+    const real = fs.realpathSync.native ? fs.realpathSync.native(resolved) : fs.realpathSync(resolved);
+    return process.platform === 'win32' ? real.toLowerCase() : real;
+  } catch (_missing) {
+    return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+  }
+}
+
+function isPathInsideDir(childPath, parentDir) {
+  const child = normalizeRealPathForCompare(childPath);
+  const parent = normalizeRealPathForCompare(parentDir);
+  if (!child || !parent) return false;
+  if (child === parent) return true;
+  const sep = path.sep;
+  return child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
+}
+
 /**
  * Pure DeepSeek Harness (`dsh`) Sync Engine.
  * Syncs verified, hash-checked skills to `$DSH_HOME/skills` (default `~/.dsh/skills`),
@@ -290,9 +310,18 @@ class SyncEngine {
   }
 
   sync(opts = {}) {
+    const targetRoot = opts.targetDir ? path.resolve(opts.targetDir) : this.targets.dsh;
+    const rootInTmp = isPathInsideDir(this.catalog.rosettaRoot, os.tmpdir());
+    const targetInRealHome = isPathInsideDir(targetRoot, os.homedir()) && !isPathInsideDir(targetRoot, os.tmpdir());
+    if (rootInTmp && targetInRealHome && !opts.allowTempRootToRealHome) {
+      throw new ValidationError(
+        'ERR_UNISOLATED_TEMP_SYNC',
+        `安全拦截：临时目录中的 Rosetta 仓库 (${this.catalog.rosettaRoot}) 禁止同步到真实用户主目录 (${targetRoot})；请显式传入隔离的 targetDir / dshSkillsDir 或环境变量 DSH_HOME。`
+      );
+    }
+
     return withCatalogLock(this.catalog.rosettaRoot, () => {
       const origin = resolveAuditOrigin(opts, 'system');
-      const targetRoot = opts.targetDir ? path.resolve(opts.targetDir) : this.targets.dsh;
 
       const skills = this.catalog.listSkills();
       const externalSkills = this.catalog.externalSkills.listExternalSkills();

@@ -16,6 +16,7 @@ description: "检索学术文献、核查论文引用真伪或撰写文献综述
 - 写入论文、实验报告、答辩幻灯片或文献综述的每一条参考文献，必须先经由随附脚本（Crossref / OpenAlex）或权威学科数据库（如 PubMed、Europe PMC、OpenAlex）实时检索确认存在。
 - **阅读深度诚实标注**：若仅检索到题录或摘要（Abstract）而未获取并阅读全文（Full Text），必须在笔记或草稿中明确注明 **「仅核实题录/摘要，未查原文实验细节」**，禁止推测原文中的方法参数或统计结果。
 - **预印本区分**：引用 bioRxiv、medRxiv、arXiv 等预印本（Preprint）时，必须明确标注其预印本属性与版本日期，不可冒充同行评审（Peer-Reviewed）期刊论文。
+- **撤稿论文一票否决（Retraction Alert）**：核验 DOI 或检索 OpenAlex 时必须检查返回的 `isRetracted` 字段；一旦命中撤稿标记，严禁作为有效实验证据引用，须向用户明确预警。
 
 ## 2. 随附脚本接口说明（`scripts/verify_or_search_lit.cjs`）
 本技能内置零依赖 Node.js 联网核验脚本，支持两种模式：
@@ -26,8 +27,8 @@ node scripts/verify_or_search_lit.cjs search "<ENGLISH_OR_BOOLEAN_KEYWORDS>"
 ```
 
 - **参数说明**：
-  - `doi <DOI>`：调用 Crossref REST API 精确校验单条 DOI（自动剥离 `https://doi.org/` 前缀），返回 `{ verified, doi, title, journal, year, authors }`；若未查到则 `verified: false` 并返回 `httpStatus`。
-  - `search "<keywords>"`：调用 OpenAlex Works API 检索前 8 条匹配文献，返回 `{ query, count, works: [{ title, year, doi, citedBy }] }`。
+  - `doi <DOI>`：调用 Crossref REST API 精确校验单条 DOI（自动剥离 `https://doi.org/` 前缀），返回 `{ verified, doi, title, journal, year, authors, isRetracted, retractionWarning }`；若未查到则 `verified: false` 并返回 `httpStatus`。
+  - `search "<keywords>"`：调用 OpenAlex Works API 检索前 8 条匹配文献，返回 `{ query, count, retractedCount, works: [{ title, year, doi, citedBy, isRetracted }] }`。
 - **退出码与运行边界**：
   - `0`：检索成功（或 DOI 核验通过）；`1`：缺少参数、网络请求异常，或 `doi` 模式下 `verified === false`。
   - 单次请求内置 **8 秒超时**（`AbortSignal.timeout(8000)`）；可选配置环境变量 `ROSETTA_CONTACT_EMAIL`，向 Crossref / OpenAlex 请求头附加礼貌池联系信息以提升限流稳定性。

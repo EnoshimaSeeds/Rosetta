@@ -46,6 +46,7 @@
   const elHudCrumbs = document.getElementById('hudCrumbs');
   const elHudStat = document.getElementById('hudStat');
   const elProposalBadge = document.getElementById('proposalBadge');
+  const elLibraryBadge = document.getElementById('libraryBadge');
   const elToast = document.getElementById('toast');
 
   let toastTimer = null;
@@ -137,22 +138,28 @@
     const pCount = (state.dashboard.proposals || []).length;
     elProposalBadge.hidden = pCount === 0;
     elProposalBadge.textContent = String(pCount);
+    if (elLibraryBadge && state.dashboard.libraryCounts) {
+      const lTotal = Number(state.dashboard.libraryCounts.total) || 0;
+      elLibraryBadge.hidden = lTotal === 0;
+      elLibraryBadge.textContent = String(lTotal);
+    }
 
     const cat = state.dashboard.categories.find((c) => c.id === state.activeCategoryId);
+    const catTitle = cat ? cat.title : (state.activeCategoryId || '卡面转轮');
     const parts = [];
     if (state.tier === 'categories') {
-      parts.push('<span class="crumb-cur">Ⅰ · 板块主轮盘</span>');
+      parts.push('<span class="crumb-cur" title="Ⅰ · 板块主轮盘">Ⅰ · 板块主轮盘</span>');
     } else if (state.tier === 'cards') {
-      parts.push('<button class="crumb-btn" data-nav="categories">← Ⅰ · 板块主轮盘</button>');
+      parts.push('<button class="crumb-btn" data-nav="categories" title="返回第一层：板块主轮盘">← Ⅰ 主轮盘</button>');
       parts.push('<span class="crumb-sep">/</span>');
-      parts.push(`<span class="crumb-cur">Ⅱ · ${esc(cat ? cat.title : state.activeCategoryId)}</span>`);
+      parts.push(`<span class="crumb-cur" title="${esc('Ⅱ · ' + catTitle)}">Ⅱ · ${esc(catTitle)}</span>`);
     } else if (state.tier === 'studio') {
-      parts.push('<button class="crumb-btn" data-nav="categories">Ⅰ · 主轮盘</button>');
+      parts.push('<button class="crumb-btn" data-nav="categories" title="返回第一层：板块主轮盘">Ⅰ 主轮盘</button>');
       parts.push('<span class="crumb-sep">/</span>');
-      parts.push(`<button class="crumb-btn" data-nav="cards">← Ⅱ · ${esc(cat ? cat.title : '卡面转轮')}</button>`);
+      parts.push(`<button class="crumb-btn" data-nav="cards" title="${esc('返回第二层：' + catTitle)}">← Ⅱ ${esc(catTitle)}</button>`);
       parts.push('<span class="crumb-sep">/</span>');
       const label = state.studioIsNew ? '新建技能包' : (state.studioSkill ? state.studioSkill.title : '细则精修');
-      parts.push(`<span class="crumb-cur">Ⅲ · ${esc(label)}</span>`);
+      parts.push(`<span class="crumb-cur" title="${esc('Ⅲ · ' + label)}">Ⅲ · ${esc(label)}</span>`);
     }
     elHudCrumbs.innerHTML = parts.join('');
     elHudCrumbs.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -516,6 +523,13 @@
     studio
   });
   modals.wireModalEvents();
+
+  const libraryCtrl = window.RosettaLibrary ? window.RosettaLibrary.createLibraryController({
+    esc, rpc, showToast,
+    onDashboardUpdated(newDash, newCatId) { state.dashboard = newDash; if (newCatId) state.activeCategoryId = newCatId; renderHud(); renderWheelDom(); }
+  }) : null;
+  const btnLib = document.getElementById('btnLibraryModal');
+  if (btnLib && libraryCtrl) btnLib.addEventListener('click', () => libraryCtrl.openLibraryModal('skills'));
 
   let dragState = null;
   let snapTimer = null;

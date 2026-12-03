@@ -1,0 +1,18 @@
+{
+  "id": "academic-poster-latex",
+  "categoryId": "academic",
+  "title": "学术会议科研海报与展板设计（LaTeX / 矢量）",
+  "summary": "制作学术会议 A0/A1 科研海报与展板答辩讲稿时按需装载：控制阅读距离字号、三栏信息流、色盲安全配色与 3 分钟展板口述节奏。",
+  "version": "1.0.0",
+  "origin": "bespoke",
+  "license": "All Rights Reserved",
+  "sourceUrl": "",
+  "tags": [
+    "poster",
+    "latex",
+    "conference",
+    "academic",
+    "beamerposter"
+  ],
+  "annotation": "冷库备选学术卡：毕业展板或学术会议海报制作前启用。"
+}

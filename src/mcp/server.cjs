@@ -9,6 +9,7 @@ const { CatalogService } = require('../core/catalog-service.cjs');
 const { SyncEngine } = require('../core/sync-engine.cjs');
 const { VaultService } = require('../core/vault-service.cjs');
 const { FeedbackStore } = require('../core/feedback-store.cjs');
+const { LibraryStore } = require('../core/library-store.cjs');
 const { scanTextContent, scanDirectory, summarizeScan, redactFindingsSnippets } = require('../core/security-scanner.cjs');
 const { verifyOrSearchLiterature } = require('../core/literature-verifier.cjs');
 
@@ -56,6 +57,7 @@ const catalog = new CatalogService(ROSETTA_ROOT);
 const syncEngine = new SyncEngine(catalog);
 const vault = new VaultService(ROSETTA_ROOT);
 const feedbackStore = new FeedbackStore(ROSETTA_ROOT);
+const libraryStore = new LibraryStore(catalog);
 const USAGE_LOG_PATH = path.join(ROSETTA_ROOT, 'runtime', 'usage-log.jsonl');
 
 function isMountedForHost(skill) {
@@ -86,6 +88,7 @@ function buildServerInstructions() {
     'Rosetta 是用户的本地技能与偏好仓管系统（详见 CHARTER.md）：只做能力叠加，绝不替代 DeepSeek Harness 原生工具或插件；当卡片规则与用户当下的明确要求冲突时，一律以用户当下的话为准，事后再通过提案把卡片改准。',
     ...mounted.map((s) => `- ${s.id}：${String(s.summary || s.title).replace(/\s+/g, ' ').trim()}`),
     '用法：任务命中后先调用 rosetta_inspect(skillId) 读取最新版正文（需要时传 file 读 references/ 或 scripts/），再照做。',
+    '冷库目录：若现役技能未覆盖某冷门任务，可调用 rosetta_library_search 仅检索备选技能与插件的元数据目录并向用户建议装载；未在桌面端装载前不可读取冷库技能正文或脚本。',
     '无感反馈 SOP：当用户对真实成品随口给出好坏评价、偏好或红线时，不要让用户填表，后台静默调用 rosetta_feedback(action:"record") 记入本机流；若是明确红线或同领域累计 >=2 条，主动提炼后走 rosetta_propose 更新 user-decisions 或对应技能卡。'
   ];
   return lines.join('\n');
@@ -250,6 +253,20 @@ const TOOLS = [
         proposalId: { type: 'string', description: 'resolve 可选：对应的 rosetta_propose 提案 ID' }
       },
       required: ['action']
+    }
+  },
+  {
+    name: 'rosetta_library_search',
+    description: '只读检索 Rosetta 预备冷库（library/skills 与 library/plugins.json）的元数据目录供推荐参考；严格不返回冷库技能正文、references 或脚本源码，需由用户在桌面端点击装载进轮盘后方可使用。',
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: ['all', 'skills', 'plugins'], description: '检索范围：all（默认）、skills 或 plugins' },
+        categoryId: { type: 'string', description: '可选：按板块 ID 过滤' },
+        query: { type: 'string', description: '可选：按标题、摘要、标签或协议关键词搜索' },
+        limit: { type: 'number', description: '可选：最多返回条数（1-50，默认 20）' }
+      }
     }
   }
 ];
@@ -445,6 +462,19 @@ async function handleToolCall(name, args = {}) {
         }, HOST_AGENT);
       }
       throw new ValidationError('ERR_INVALID_FEEDBACK_ACTION', `Unsupported rosetta_feedback action: "${args.action}"`);
+    }
+    case 'rosetta_library_search': {
+      recordUsage({
+        tool: 'rosetta_library_search',
+        kind: args.kind || 'all',
+        categoryId: args.categoryId || null
+      });
+      return libraryStore.searchForMcp({
+        kind: args.kind,
+        categoryId: args.categoryId,
+        query: args.query,
+        limit: args.limit
+      });
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

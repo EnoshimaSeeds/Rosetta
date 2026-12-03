@@ -200,6 +200,60 @@ window.RosettaModals = (function () {
         </div>`).join('');
     }
 
+    function renderProposalsModalList() {
+      const st = getState();
+      const dlg = document.getElementById('dlgProposals');
+      const titleEl = document.getElementById('proposalsModalTitle');
+      const box = document.getElementById('proposalList');
+      const props = st.dashboard.proposals || [];
+      if (titleEl) titleEl.textContent = `📬 待审变更队列（当前 ${props.length} 条）`;
+      box.innerHTML = props.length === 0 ? '<span class="dim">当前待审变更队列为空。</span>' : props.map((p) => `
+        <div class="snap-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div>
+              <div>
+                <strong>[${esc(p.actor)}] ${esc(p.skillPayload.title)}</strong>
+                <code class="mono dim">(${esc(p.skillPayload.id)})</code>
+                ${p.stale ? '<span class="rc-badge" style="color:var(--warn);border-color:var(--warn);">⚠️ 基线已变动(Stale)</span>' : ''}
+                ${p.security && p.security.hasExecutableScripts ? '<span class="rc-badge" style="color:var(--danger);border-color:var(--danger);">⚙️ 含脚本</span>' : ''}
+                ${p.fileChanges && p.fileChanges.removed && p.fileChanges.removed.length ? `<span class="rc-badge" style="color:var(--danger);border-color:var(--danger);">🗑️ 将删 ${p.fileChanges.removed.length} 文件</span>` : ''}
+              </div>
+              <div class="dim" style="font-size:12.5px;margin-top:2px;">理由：${esc(p.rationale)} · 启发式检查：${esc(p.security.verdict)} (${p.security.score}分)</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              <button type="button" class="sbtn ghost small" data-prop-dec="reject" data-prop-id="${esc(p.proposalId)}">驳回</button>
+              <button type="button" class="sbtn primary small" data-prop-dec="approve" data-prop-id="${esc(p.proposalId)}">审阅无误·批准</button>
+            </div>
+          </div>
+          ${renderFileChangesSummaryHtml(p.fileChanges, p.brokenRefs)}
+          <div class="diff-box">${formatDiffHtml(p.diffText)}</div>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-prop-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pid = btn.getAttribute('data-prop-id');
+          const dec = btn.getAttribute('data-prop-dec');
+          const rowBtns = box.querySelectorAll(`[data-prop-id="${pid}"]`);
+          rowBtns.forEach((b) => { b.disabled = true; });
+          try {
+            const res = await rpc('resolveProposal', { proposalId: pid, decision: dec });
+            onDashboardUpdated(res.dashboard, true);
+            const rem = (res.dashboard.proposals || []).length;
+            if (rem > 0) {
+              renderProposalsModalList();
+              showToast(`已${dec === 'approve' ? '批准' : '驳回'}，队列还剩 ${rem} 条待审变更`);
+            } else {
+              dlg.close();
+              showToast('全部待审变更已处理完成并记入审计日志！');
+            }
+          } catch (err) {
+            rowBtns.forEach((b) => { b.disabled = false; });
+            showToast(err.message, true);
+          }
+        });
+      });
+    }
+
     function wireModalEvents() {
       document.getElementById('btnMcpModal').addEventListener('click', async () => {
         const [dash, cfg] = await Promise.all([rpc('getDashboard'), rpc('getDshConfig')]);
@@ -236,37 +290,7 @@ window.RosettaModals = (function () {
       document.getElementById('btnProposals').addEventListener('click', async () => {
         const out = await rpc('getDashboard');
         onDashboardUpdated(out);
-        const box = document.getElementById('proposalList');
-        const props = out.proposals || [];
-        box.innerHTML = props.length === 0 ? '<span class="dim">当前待审变更队列为空。</span>' : props.map((p) => `
-          <div class="snap-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-              <div>
-                <div>
-                  <strong>[${esc(p.actor)}] ${esc(p.skillPayload.title)}</strong>
-                  <code class="mono dim">(${esc(p.skillPayload.id)})</code>
-                  ${p.stale ? '<span class="rc-badge" style="color:var(--warn);border-color:var(--warn);">⚠️ 基线已变动(Stale)</span>' : ''}
-                  ${p.security && p.security.hasExecutableScripts ? '<span class="rc-badge" style="color:var(--danger);border-color:var(--danger);">⚙️ 含脚本</span>' : ''}
-                  ${p.fileChanges && p.fileChanges.removed && p.fileChanges.removed.length ? `<span class="rc-badge" style="color:var(--danger);border-color:var(--danger);">🗑️ 将删 ${p.fileChanges.removed.length} 文件</span>` : ''}
-                </div>
-                <div class="dim" style="font-size:12.5px;margin-top:2px;">理由：${esc(p.rationale)} · 启发式检查：${esc(p.security.verdict)} (${p.security.score}分)</div>
-              </div>
-              <div style="display:flex;gap:8px;flex-shrink:0;">
-                <button type="button" class="sbtn ghost small" data-prop-dec="reject" data-prop-id="${esc(p.proposalId)}">驳回</button>
-                <button type="button" class="sbtn primary small" data-prop-dec="approve" data-prop-id="${esc(p.proposalId)}">审阅无误·批准</button>
-              </div>
-            </div>
-            ${renderFileChangesSummaryHtml(p.fileChanges, p.brokenRefs)}
-            <div class="diff-box">${formatDiffHtml(p.diffText)}</div>
-          </div>`).join('');
-        box.querySelectorAll('[data-prop-id]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const res = await rpc('resolveProposal', { proposalId: btn.getAttribute('data-prop-id'), decision: btn.getAttribute('data-prop-dec') });
-            onDashboardUpdated(res.dashboard, true);
-            document.getElementById('dlgProposals').close();
-            showToast('待审变更处理完成并已记入审计日志！');
-          });
-        });
+        renderProposalsModalList();
         document.getElementById('dlgProposals').showModal();
       });
 

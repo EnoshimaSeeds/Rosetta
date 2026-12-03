@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "zotero-local-mcp",
+      "kind": "mcp-server",
+      "categoryId": "academic",
+      "title": "Zotero 本地文献库 MCP（开源备选槽）",
+      "summary": "连接本地 Zotero 文献管理器检索题录、笔记与 BibTeX 导出，补齐个人已读文献库闭环。",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/54yyyu/zotero-mcp",
+      "command": "uvx",
+      "supportedAgents": ["dsh"],
+      "tags": ["zotero", "bibtex", "literature", "academic", "mcp"],
+      "installNotes": "【备选槽】本地装好 Zotero 与 Better BibTeX 后，可通过 uvx/pip 接入；装载到注册表后按需在宿主配置（如 cordis.patch.yml）中启用。"
+    },
+    {
+      "id": "tavily-research-mcp",
+      "kind": "mcp-server",
+      "categoryId": "academic",
+      "title": "Tavily 深度网页检索与正文抽取 MCP",
+      "summary": "面向深度背景调研的托管检索、网页正文提取与站点发现 MCP 插件（需用户自行配置 API Key）。",
+      "license": "Third-Party MCP (API Key Required)",
+      "sourceUrl": "https://tavily.com",
+      "command": "npx",
+      "supportedAgents": ["dsh"],
+      "tags": ["search", "research", "web-extract", "mcp"],
+      "installNotes": "【外部 MCP】需用户自行准备 Tavily API Key，装载到注册表记录元数据后，按需写入本地 MCP 客户端配置。"
+    },
+    {
+      "id": "couyun-poetry-meter",
+      "kind": "external-skill",
+      "categoryId": "aesthetics",
+      "title": "中英文诗词格律底层校验源（chinese_word_rhyme / pronouncing）",
+      "summary": "MIT/BSD 开源平水韵、词林正韵 JSON 韵典与 CMU 英文音步词典，用于为 poetry-craft 扩展本地自动格律校验脚本。",
+      "license": "MIT / BSD",
+      "sourceUrl": "https://github.com/charlesix59/chinese_word_rhyme",
+      "supportedAgents": ["dsh"],
+      "tags": ["poetry", "meter", "rhyme", "sonnet", "ci", "script-source"],
+      "installNotes": "【脚本工具源登记】可按需拉取 MIT 数据集 chinese_word_rhyme 与 Python pronouncing 库，集成至 poetry-craft/scripts/ 中实现古入声、平仄与音步自动校验。"
+    },
+    {
+      "id": "kdense-scientific-skills",
+      "kind": "external-skill",
+      "categoryId": "academic",
+      "title": "K-Dense 生物医学与科研写作开源技能库（参考源）",
+      "summary": "MIT 开源生物医学科研与科学写作技能集合，适合作为按需拆解参考源，切勿整包盲目挂载以防污染上下文。",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "supportedAgents": ["dsh"],
+      "tags": ["biomedical", "scientific-writing", "latex", "reference-pool"],
+      "installNotes": "【零配件参考源】建议按课题需要挑选单张技能经安全扫描台检查后放入 library/skills/ 冷库，再决定是否装载进现役轮盘。"
+    }
+  ]
+}

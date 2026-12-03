@@ -1,0 +1,18 @@
+{
+  "id": "prisma-systematic-review",
+  "categoryId": "academic",
+  "title": "PRISMA 2020 系统文献综述规范",
+  "summary": "开展生物医学或工程领域系统文献综述、范围综述与 PRISMA 2020 筛选流管理时按需装载：规范检索式记录、纳入排除标准、双轮筛选流与偏倚风险评估。",
+  "version": "1.0.0",
+  "origin": "bespoke",
+  "license": "All Rights Reserved",
+  "sourceUrl": "",
+  "tags": [
+    "prisma",
+    "systematic-review",
+    "biomedical",
+    "literature",
+    "academic"
+  ],
+  "annotation": "冷库备选学术卡：撰写毕设综述或硕士研究综述时一键装载，平时不占用现役轮盘上下文。"
+}

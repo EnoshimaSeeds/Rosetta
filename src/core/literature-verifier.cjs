@@ -4,12 +4,12 @@ function buildUserAgent() {
   const contact = process.env.ROSETTA_CONTACT_EMAIL
     ? ` (mailto:${String(process.env.ROSETTA_CONTACT_EMAIL).trim()})`
     : '';
-  return `RosettaLiteratureVerifier/1.0.0${contact}`;
+  return `RosettaLiteratureVerifier/1.1.0${contact}`;
 }
 
 /**
  * Shared Crossref DOI & OpenAlex Search Verifier (zero external dependencies).
- * Enforces network timeout and HTTP status checks.
+ * Enforces network timeout, HTTP status checks, and retraction alerts.
  */
 async function verifyOrSearchLiterature(mode, query, timeoutMs = 8000) {
   const q = String(query || '').trim();
@@ -31,13 +31,23 @@ async function verifyOrSearchLiterature(mode, query, timeoutMs = 8000) {
     }
     const data = await res.json();
     const m = data.message || {};
+    const updates = Array.isArray(m['update-to']) ? m['update-to'] : [];
+    const updatedBy = Array.isArray(m['updated-by']) ? m['updated-by'] : [];
+    const relations = m.relation && typeof m.relation === 'object' ? m.relation : {};
+    const isRetracted = Boolean(
+      updates.some((u) => /retract/i.test(String(u.type || u.label || '')))
+      || updatedBy.some((u) => /retract/i.test(String(u.type || u.label || '')))
+      || (Array.isArray(relations['is-retracted-by']) && relations['is-retracted-by'].length > 0)
+    );
     return {
       verified: true,
       doi: m.DOI || cleanDoi,
       title: Array.isArray(m.title) ? m.title[0] : (m.title || ''),
       journal: Array.isArray(m['container-title']) ? m['container-title'][0] : '',
       year: m.issued && m.issued['date-parts'] && m.issued['date-parts'][0] ? m.issued['date-parts'][0][0] : null,
-      authors: (m.author || []).slice(0, 6).map((a) => [a.given, a.family].filter(Boolean).join(' '))
+      authors: (m.author || []).slice(0, 6).map((a) => [a.given, a.family].filter(Boolean).join(' ')),
+      isRetracted,
+      retractionWarning: isRetracted ? 'ALERT: Crossref metadata marks this work as retracted (or a retraction notice); do not cite as valid experimental evidence.' : null
     };
   }
 
@@ -52,10 +62,16 @@ async function verifyOrSearchLiterature(mode, query, timeoutMs = 8000) {
     year: w.publication_year,
     doi: w.doi,
     citedBy: w.cited_by_count,
+    isRetracted: Boolean(w.is_retracted),
     venue: w.primary_location && w.primary_location.source ? w.primary_location.source.display_name : '',
     openAccessUrl: w.open_access ? w.open_access.oa_url : null
   }));
-  return { query: q, count: works.length, works };
+  return {
+    query: q,
+    count: works.length,
+    retractedCount: works.filter((w) => w.isRetracted).length,
+    works
+  };
 }
 
 module.exports = { verifyOrSearchLiterature };

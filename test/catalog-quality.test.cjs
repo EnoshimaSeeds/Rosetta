@@ -14,16 +14,16 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 test('bundled catalog passes rosetta lint with zero errors and zero warnings', () => {
   const rep = lintCatalog(REPO_ROOT);
   assert.equal(rep.ok, true, JSON.stringify(rep.findings, null, 2));
-  assert.equal(rep.skillsChecked, 15);
+  assert.equal(rep.skillsChecked, 16);
   assert.equal(rep.errorCount, 0);
   assert.equal(rep.warningCount, 0);
 });
 
-test('all 15 bundled skills have clean stamped hashes, zero drift, and pass security scan', () => {
+test('all 16 bundled skills have clean stamped hashes, zero drift, and pass security scan', () => {
   const catalog = new CatalogService(REPO_ROOT);
   const { items, brokenSkills } = catalog.listSkillsWithDiagnostics();
   assert.equal(brokenSkills.length, 0);
-  assert.equal(items.length, 15);
+  assert.equal(items.length, 16);
   for (const s of items) {
     assert.equal(s.diskDrifted, false, `Skill ${s.id} has disk drift`);
     assert.equal(s.security.passed, true, `Skill ${s.id} failed security scan`);

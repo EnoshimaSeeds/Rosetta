@@ -19,6 +19,10 @@
     </div>
     <div class="hud-right">
       <span class="hud-stat mono" id="hudStat">加载中…</span>
+      <button class="hud-btn" id="btnLibraryModal" title="浏览并装载冷备技能卡、插件、MCP 与脚本工具源">
+        <span>📦 预备库</span>
+        <span class="hud-badge subtle" id="libraryBadge" hidden>0</span>
+      </button>
       <button class="hud-btn" id="btnMcpModal" title="查看 MCP 服务与本机 DeepSeek Harness 接入配置">
         🔌 DSH 接入与 MCP
       </button>
@@ -213,8 +217,8 @@
   <!-- Modal 4: Staging Proposals Queue -->
   <dialog class="modal wide" id="dlgProposals">
     <div class="modal-box">
-      <h3>📬 待审变更队列（Staging Queue）</h3>
-      <p class="dim">DeepSeek Harness 通过 <code>rosetta_propose</code> 提交的新增或修订草稿将在此隔离暂存，经你审阅 Diff 并批准后才写入正式库并同步。</p>
+      <h3 id="proposalsModalTitle">📬 待审变更队列（Staging Queue）</h3>
+      <p class="dim">DeepSeek Harness 通过 <code>rosetta_propose</code> 提交的新增或修订草稿将在此隔离暂存，经你审阅 Diff 并批准后才写入正式库并同步。可连续逐条审批，无需反复重开弹窗。</p>
       <div class="snap-list" id="proposalList"></div>
       <div class="modal-actions">
         <button type="button" class="sbtn ghost" data-close="dlgProposals">关闭</button>
@@ -285,12 +289,42 @@
     </div>
   </dialog>
 
+  <!-- Modal 9: Dual Cold Library Selector (Skills Depot & Plugins/Scripts Depot) -->
+  <dialog class="modal wide lib-dialog" id="dlgLibrary">
+    <div class="modal-box lib-modal-box">
+      <div class="lib-header">
+        <div>
+          <h3>📦 Rosetta 预备库（技能冷库 · 插件 / MCP · 脚本工具源）</h3>
+          <p class="dim" style="margin-top:3px;">未装载进轮盘的冷备技能卡、插件与外部脚本工具源不会同步至宿主终端，AI 也无法直接读取正文或脚本；需要时可按板块翻阅并一键装载。</p>
+        </div>
+        <div class="lib-tabs" role="tablist">
+          <button type="button" class="stab on" id="libTabSkills">🧩 技能冷库</button>
+          <button type="button" class="stab" id="libTabPlugins">🔌 插件 / MCP / 脚本源</button>
+        </div>
+      </div>
+      <div class="lib-toolbar">
+        <div class="lib-cat-bar" id="libCategoryBar"></div>
+        <input type="search" class="lib-search" id="libSearchInput" placeholder="搜索 ID、标题、标签或协议…" />
+      </div>
+      <div class="lib-split">
+        <div class="lib-list" id="libItemList"></div>
+        <div class="lib-detail" id="libDetailPane"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="sbtn ghost" id="btnOpenLibraryDir">📂 打开冷库目录</button>
+        <div class="grow"></div>
+        <button type="button" class="sbtn ghost" data-close="dlgLibrary">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" hidden></div>
 
   <script src="./window-chrome.js"></script>
   <script src="./wheel-canvas.js"></script>
   <script src="./studio-panel.js"></script>
   <script src="./modals-panel.js"></script>
+  <script src="./library-modal.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

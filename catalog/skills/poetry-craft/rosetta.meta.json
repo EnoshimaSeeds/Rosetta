@@ -1,0 +1,42 @@
+{
+  "id": "poetry-craft",
+  "categoryId": "aesthetics",
+  "title": "古今中外诗体选调与格律精修",
+  "summary": "根据思绪、画面描述、照片或视频推荐合适诗体并撰写中英文诗词时启用：内含古今中外诗体选调罗盘与按需参考谱，严守平仄、古入声、音步与留白红线。",
+  "annotation": "【用途】古今中外诗体选调罗盘与格律精修规范，按需加载东亚诗词词谱与西洋定型诗格律参考谱。",
+  "origin": "bespoke",
+  "sourceUrl": "",
+  "version": "1.0.0",
+  "tags": [
+    "诗词",
+    "格律",
+    "选体罗盘",
+    "东亚诗体",
+    "西洋定型诗"
+  ],
+  "flavor": [],
+  "updatedAt": "2026-12-03T21:39:06.875Z",
+  "updatedBy": "User",
+  "contentHash": "69512e0620dccfb3d8ff18a689253decf58a578612b6e0b3ed8c9df286f03e65",
+  "fileHashes": {
+    "SKILL.md": "7d3fa46925f62151f1e2e6d0b07c9097d806da34faeb5e2641f6d1cb54cb2bce",
+    "references/chinese-and-east-asian-forms.md": "cbfbd39854ea33639bae9db1e4e43cd7ab0bb89c85be89e854ed9cb4d2fac5b3",
+    "references/western-and-global-forms.md": "211482ff2ba94c24921a124150e23d6c253e70acaa845aaac256b50664b34717"
+  },
+  "security": {
+    "scannerKind": "static-heuristic-advisory",
+    "passed": true,
+    "verdict": "CLEAN",
+    "score": 100,
+    "scannedFiles": 3,
+    "hasExecutableScripts": false,
+    "requiresManualApproval": false,
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "warn": 0
+    },
+    "scannedAt": "2026-12-03T21:39:06.879Z",
+    "findings": []
+  }
+}
